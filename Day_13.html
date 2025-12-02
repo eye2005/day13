@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>🌌 Cosmic Birthday Surprise 🌌</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Parisienne&display=swap');
+
+  :root{
+    --bg:#030014;
+    --card:#0a021f;
+    --accent:#b26bff;
+    --accent2:#ff85c2;
+    --text:#e3e3e3;
+  }
+
+  html,body{
+    margin:0; padding:0;
+    width:100%; height:100%;
+    font-family:'Poppins', sans-serif;
+    background:radial-gradient(circle at 20% 20%, #140036, #030014 70%);
+    overflow:hidden;
+    color:var(--text);
+  }
+
+  /* Background stars */
+  #spaceCanvas{position:absolute; top:0; left:0; width:100%; height:100%; z-index:-1;}
+
+  /* Beautiful glowing title */
+  .title{
+    text-align:center;
+    font-size:48px;
+    margin-top:30px;
+    font-weight:700;
+    color:#e8d4ff;
+    text-shadow:0 0 14px #b26bff,0 0 28px #a86bff;
+  }
+
+  /* Floating card + cake */
+  .center-area{
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%, -45%);
+    width:90%; max-width:950px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+
+  /* Cake */
+  .cake-box{ width:360px; }
+
+  /* Message block */
+  .msg-box{
+    width:420px;
+    padding:20px 28px;
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(8px);
+    border-radius:18px;
+    box-shadow:0 0 20px rgba(255,255,255,0.1);
+  }
+  .msg-box p{
+    font-size:18px;
+    line-height:1.6;
+    font-weight:300;
+  }
+
+  /* Button */
+  #startBtn{
+    position:absolute;
+    bottom:70px; left:50%; transform:translateX(-50%);
+    background:linear-gradient(135deg, var(--accent), var(--accent2));
+    border:none;
+    padding:14px 26px;
+    border-radius:50px;
+    cursor:pointer;
+    color:#fff;
+    font-size:20px;
+    font-weight:600;
+    box-shadow:0 0 20px rgba(178,107,255,0.5);
+    transition:0.3s;
+  }
+  #startBtn:hover{
+    transform:translateX(-50%) scale(1.06);
+    box-shadow:0 0 26px rgba(255,133,194,0.6);
+  }
+
+  /* Popups */
+  .popup{
+    position:fixed;
+    top:50%; left:50%; transform:translate(-50%, -50%) scale(0.7);
+    width:500px; max-width:90%;
+    padding:20px;
+    border-radius:16px;
+    opacity:0;
+    background:var(--card);
+    backdrop-filter:blur(8px);
+    box-shadow:0 0 30px rgba(0,0,0,0.6);
+    transition:0.4s ease;
+    pointer-events:none;
+    text-align:center;
+  }
+  .popup.show{
+    opacity:1;
+    transform:translate(-50%, -50%) scale(1);
+    pointer-events:auto;
+  }
+  .popup h2{
+    margin-bottom:10px;
+    font-size:26px;
+    color:var(--accent2);
+    text-shadow:0 0 10px var(--accent2);
+  }
+  .popup .decor{font-size:20px;margin-bottom:10px;color:var(--accent);}
+  .popup .text{font-size:17px;white-space:pre-wrap;margin:14px 0;line-height:1.5;}
+
+  .next-btn{
+    background:linear-gradient(135deg, var(--accent2), var(--accent));
+    border:none;
+    padding:10px 20px;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:600;
+    color:#fff;
+    cursor:pointer;
+    margin-top:10px;
+    box-shadow:0 0 16px rgba(178,107,255,0.5);
+    transition:0.3s;
+  }
+  .next-btn:hover{ transform:scale(1.08); }
+</style>
+</head>
+<body>
+<canvas id="spaceCanvas"></canvas>
+
+<div class="title">🌌 Happy Birthday My Universe 🌌</div>
+
+<div class="center-area">
+  <div class="cake-box">
+    <svg viewBox="0 0 360 260" width="360" height="260">
+      <rect x="20" y="150" rx="12" width="320" height="80" fill="#6a0dad" stroke="#d596ff" stroke-width="4"/>
+      <rect x="55" y="90" rx="12" width="250" height="80" fill="#8b1cff" stroke="#d596ff" stroke-width="4"/>
+      <g id="candles"></g>
+    </svg>
+  </div>
+
+  <div class="msg-box">
+    <p>
+      Every second with you feels like a galaxy of stars
+      blooming inside my heart. 🌌💜
+
+      You are my peace, my warmth,
+      my favorite person forever. 💖
+    </p>
+  </div>
+</div>
+
+<button id="startBtn">💜 Open Birthday Surprises 💜</button>
+
+<div id="popupArea"></div>
+
+<script>
+/****************************
+ STARFIELD BACKGROUND
+****************************/ 
+const spaceCanvas = document.getElementById('spaceCanvas');
+const sp = spaceCanvas.getContext('2d');
+let W = spaceCanvas.width = innerWidth;
+let H = spaceCanvas.height = innerHeight;
+
+let stars = [];
+function initStars(){
+  stars = [];
+  for(let i=0;i<200;i++){
+    stars.push({
+      x:Math.random()*W,
+      y:Math.random()*H,
+      z:Math.random()*3+1
+    });
+  }
+}
+initStars();
+
+function renderStars(){
+  sp.clearRect(0,0,W,H);
+  sp.fillStyle = '#ffffff';
+  for(let s of stars){
+    sp.globalAlpha = 0.2 + Math.random()*0.8;
+    sp.fillRect(s.x, s.y, s.z, s.z);
+  }
+  requestAnimationFrame(renderStars);
+}
+renderStars();
+
+/****************************
+ CANDLES + FLICKER
+****************************/ 
+const group = document.getElementById('candles');
+for(let i=-2;i<=2;i++){
+  const cx = 180 + i*35;
+  const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.setAttribute('transform',`translate(${cx},70)`);
+
+  const body = document.createElementNS('http://www.w3.org/2000/svg','rect');
+  body.setAttribute('x',-4);
+  body.setAttribute('y',-8);
+  body.setAttribute('width',8);
+  body.setAttribute('height',50);
+  body.setAttribute('fill','#ffd9a3');
+  g.appendChild(body);
+
+  const flame = document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+  flame.setAttribute('cx',0);
+  flame.setAttribute('cy',-24);
+  flame.setAttribute('rx',6);
+  flame.setAttribute('ry',10);
+  flame.setAttribute('fill','#ffe8a3');
+  flame.classList.add('flame');
+  g.appendChild(flame);
+
+  group.appendChild(g);
+}
+setInterval(()=>{
+  document.querySelectorAll('.flame').forEach(f=>{
+    const gold = ['#ffeead','#ffd27f','#ffbd59','#ffad33'];
+    f.setAttribute('fill', gold[Math.floor(Math.random()*gold.length)]);
+    f.setAttribute('ry', 8 + Math.random()*4);
+  });
+}, 150);
+
+/****************************
+ POPUP MESSAGES
+****************************/ 
+const messages = [
+  {t:'💫 Surprise One', d:'✨💜✨', m:`You are the poem my heart recites
+without ever forgetting a word.`},
+  {t:'🌙 Surprise Two', d:'🌙💫🌙', m:`Your smile feels like a moonrise
+lighting my entire sky.`},
+  {t:'💎 Surprise Three', d:'💎💖💎', m:`Your presence is my calm,
+my warmth, my safe place.`},
+  {t:'🌠 Surprise Four', d:'🌠✨🌠', m:`Every moment with you glows
+like shooting stars in slow motion.`},
+  {t:'💖 Surprise Five', d:'💖💜💖', m:`You are my sweetest thought
+from sunrise to midnight.`},
+  {t:'🌌 Final Message', d:'🌌💫🌌', m:`My world begins and ends
+with you, my love.`},
+  {t:'💞 I LOVE YOU JAAN 💞', d:'💞💞💞', m:`Forever yours, in this life and next.`}
+];
+
+let index = 0;
+const area = document.getElementById('popupArea');
+
+function showPopup(){
+  if(index >= messages.length) return;
+
+  const obj = messages[index];
+  const div = document.createElement('div');
+  div.className = 'popup';
+  div.innerHTML = `
+    <div class="decor">${obj.d}</div>
+    <h2>${obj.t}</h2>
+    <div class="text">${obj.m}</div>
+  `;
+
+  if(obj.t.includes('JAAN')){
+    const end = document.createElement('div');
+    end.style.marginTop='16px';
+    end.style.fontFamily='Parisienne, cursive';
+    end.style.fontSize='32px';
+    end.textContent='💞 I LOVE YOU JAAN 💞';
+    div.appendChild(end);
+  } else {
+    const btn = document.createElement('button');
+    btn.className='next-btn';
+    btn.textContent='Next 💜';
+    btn.onclick=()=>{ div.remove(); setTimeout(showPopup,350); };
+    div.appendChild(btn);
+  }
+
+  area.appendChild(div);
+  requestAnimationFrame(()=> div.classList.add('show'));
+  index++;
+}
+
+const startBtn = document.getElementById('startBtn');
+startBtn.onclick = ()=>{ index = 0; showPopup(); };
+
+// Handle window resize to adjust canvas
+window.addEventListener('resize', ()=>{
+  W = spaceCanvas.width = innerWidth;
+  H = spaceCanvas.height = innerHeight;
+  initStars();
+});
+</script>
+</body>
+</html>
